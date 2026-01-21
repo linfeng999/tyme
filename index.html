@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+	<title>儿童生长发育标准对照表</title>
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+	<style>
+		* {
+			margin: 0;
+			padding: 0;
+			box-sizing: border-box;
+			font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+			-webkit-tap-highlight-color: transparent;
+		}
+
+		body {
+			background: linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%);
+			color: #333;
+			line-height: 1.6;
+			min-height: 100vh;
+		}
+
+		.app-container {
+			max-width: 100%;
+			margin: 0 auto;
+			background-color: white;
+			box-shadow: 0 0 20px rgba(0, 0, 0, 0.08);
+			min-height: 100vh;
+			overflow: hidden;
+		}
+
+		/* 顶部应用栏 */
+		.app-header {
+			background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+			color: white;
+			padding: 18px 12px;
+			text-align: center;
+			position: relative;
+		}
+
+		.header-content {
+			position: relative;
+			z-index: 2;
+		}
+
+		.app-header h1 {
+			font-size: 1.3rem;
+			margin-bottom: 6px;
+			font-weight: 600;
+		}
+
+		.app-header p {
+			opacity: 0.9;
+			font-size: 0.8rem;
+			margin-bottom: 12px;
+		}
+
+		/* 性别选择器（仅身高体重显示） */
+		.gender-selector {
+			display: flex;
+			justify-content: center;
+			background: rgba(255, 255, 255, 0.15);
+			border-radius: 50px;
+			padding: 4px;
+			margin: 0 auto 12px;
+			max-width: 280px;
+			transition: opacity 0.3s ease;
+		}
+
+		.gender-btn {
+			background: transparent;
+			border: none;
+			color: white;
+			padding: 8px 16px;
+			border-radius: 50px;
+			margin: 0 2px;
+			font-size: 0.85rem;
+			cursor: pointer;
+			transition: all 0.3s ease;
+			flex: 1;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			font-weight: 500;
+		}
+
+		.gender-btn.active {
+			background: rgba(255, 255, 255, 0.25);
+			box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+		}
+
+		.gender-btn i {
+			margin-right: 6px;
+			font-size: 0.9rem;
+		}
+
+		/* 顶部Tab导航 */
+		.tab-nav {
+			display: flex;
+			background-color: white;
+			border-bottom: 1px solid #eee;
+			position: sticky;
+			top: 0;
+			z-index: 100;
+			box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+		}
+
+		.tab-btn {
+			flex: 1;
+			padding: 14px 5px;
+			background: none;
+			border: none;
+			border-bottom: 3px solid transparent;
+			font-size: 0.9rem;
+			color: #666;
+			cursor: pointer;
+			transition: all 0.3s ease;
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			justify-content: center;
+		}
+
+		.tab-btn.active {
+			color: #2575fc;
+			border-bottom-color: #2575fc;
+			background-color: #f8faff;
+			font-weight: 600;
+		}
+
+		.tab-icon {
+			font-size: 1.1rem;
+			margin-bottom: 4px;
+		}
+
+		/* 内容区域 */
+		.content-area {
+			padding: 12px;
+			min-height: 60vh;
+			max-height: 70vh;
+			overflow-y: auto;
+			-webkit-overflow-scrolling: touch;
+		}
+
+		/* 数据表格样式 - 无左右滚动 */
+		.data-table-container {
+			border-radius: 10px;
+			border: 1px solid #eaeaea;
+			box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+			margin-bottom: 16px;
+			overflow: hidden;
+			width: 100%;
+		}
+
+		.data-table {
+			width: 100%;
+			border-collapse: collapse;
+			font-size: 0.85rem;
+			table-layout: fixed; /* 固定表格布局，防止内容撑开 */
+		}
+
+		.data-table th {
+			background-color: #f2f6fc;
+			color: #2c3e50;
+			font-weight: 600;
+			padding: 14px 4px;
+			text-align: center;
+			border-bottom: 2px solid #e0e6f0;
+			position: sticky;
+			top: 0;
+			z-index: 10;
+		}
+
+		.data-table td {
+			padding: 12px 4px;
+			text-align: center;
+			border-bottom: 1px solid #f0f0f0;
+			word-break: break-word; /* 长单词换行 */
+			overflow: hidden;
+			text-overflow: ellipsis;
+		}
+
+		.data-table tr:nth-child(even) {
+			background-color: #fafcff;
+		}
+
+		.data-table tr:hover {
+			background-color: #f0f7ff;
+		}
+
+		.age-cell {
+			font-weight: 600;
+			color: #2c3e50;
+			background-color: #f8fafd;
+		}
+
+		/* 身高表格列宽调整 */
+		.height-table .age-cell {
+			width: 22%;
+		}
+
+		.height-table th:nth-child(2),
+		.height-table td:nth-child(2) {
+			width: 26%;
+		}
+
+		.height-table th:nth-child(3),
+		.height-table td:nth-child(3) {
+			width: 26%;
+		}
+
+		.height-table th:nth-child(4),
+		.height-table td:nth-child(4) {
+			width: 26%;
+		}
+
+		/* 体重表格列宽调整 */
+		.weight-table .age-cell {
+			width: 22%;
+		}
+
+		.weight-table th:nth-child(2),
+		.weight-table td:nth-child(2) {
+			width: 19.5%;
+		}
+
+		.weight-table th:nth-child(3),
+		.weight-table td:nth-child(3) {
+			width: 19.5%;
+		}
+
+		.weight-table th:nth-child(4),
+		.weight-table td:nth-child(4) {
+			width: 19.5%;
+		}
+
+		.weight-table th:nth-child(5),
+		.weight-table td:nth-child(5) {
+			width: 19.5%;
+		}
+
+		.weight-table .underweight-cell {
+			color: #5a9cff;
+			font-weight: 600;
+		}
+
+		.weight-table .normal-cell {
+			color: #4CAF50;
+			font-weight: 600;
+		}
+
+		.weight-table .overweight-cell {
+			color: #FF9800;
+			font-weight: 600;
+		}
+
+		.weight-table .obese-cell {
+			color: #F44336;
+			font-weight: 600;
+		}
+
+		/* 视力表格列宽调整 */
+		.vision-table .age-cell {
+			width: 20%;
+		}
+
+		.vision-table th:nth-child(2),
+		.vision-table td:nth-child(2) {
+			width: 20%;
+		}
+
+		.vision-table th:nth-child(3),
+		.vision-table td:nth-child(3) {
+			width: 20%;
+		}
+
+		.vision-table th:nth-child(4),
+		.vision-table td:nth-child(4) {
+			width: 20%;
+		}
+
+		.vision-table th:nth-child(5),
+		.vision-table td:nth-child(5) {
+			width: 20%;
+		}
+
+		/* 数据说明卡片 */
+		.info-card {
+			background-color: #f0f7ff;
+			padding: 16px;
+			border-radius: 10px;
+			border-left: 4px solid #2575fc;
+			margin-bottom: 16px;
+		}
+
+		.info-card h3 {
+			color: #2575fc;
+			margin-bottom: 8px;
+			font-size: 1rem;
+			display: flex;
+			align-items: center;
+		}
+
+		.info-card h3 i {
+			margin-right: 6px;
+			font-size: 0.9rem;
+		}
+
+		.info-card p {
+			font-size: 0.8rem;
+			color: #555;
+			line-height: 1.5;
+			margin-bottom: 6px;
+		}
+
+		/* 搜索框 */
+		.search-box {
+			margin-bottom: 12px;
+			position: relative;
+		}
+
+		.search-box input {
+			width: 100%;
+			padding: 12px 40px 12px 12px;
+			border: 1px solid #ddd;
+			border-radius: 50px;
+			font-size: 0.85rem;
+			background-color: #f8f9fa;
+			transition: all 0.3s ease;
+		}
+
+		.search-box input:focus {
+			outline: none;
+			border-color: #2575fc;
+			background-color: white;
+			box-shadow: 0 0 0 3px rgba(37, 117, 252, 0.1);
+		}
+
+		.search-box i {
+			position: absolute;
+			right: 15px;
+			top: 50%;
+			transform: translateY(-50%);
+			color: #999;
+			font-size: 1rem;
+		}
+
+		/* 无结果提示 */
+		.no-results {
+			text-align: center;
+			padding: 30px 15px;
+			color: #999;
+			font-size: 0.9rem;
+		}
+
+		.no-results i {
+			font-size: 1.8rem;
+			margin-bottom: 12px;
+			color: #ddd;
+		}
+
+		/* 统计信息栏 */
+		.stats-bar {
+			display: flex;
+			justify-content: space-between;
+			margin-bottom: 12px;
+			font-size: 0.8rem;
+			color: #666;
+		}
+
+		.stats-item {
+			background: #f0f7ff;
+			padding: 8px 10px;
+			border-radius: 8px;
+			text-align: center;
+			flex: 1;
+			margin: 0 4px;
+		}
+
+		.stats-value {
+			font-weight: 600;
+			color: #2575fc;
+			font-size: 0.9rem;
+			margin-top: 2px;
+		}
+
+		/* 底部信息 */
+		.app-footer {
+			background-color: #f8f9fa;
+			padding: 16px 12px;
+			text-align: center;
+			color: #666;
+			font-size: 0.75rem;
+			border-top: 1px solid #eee;
+		}
+
+		.app-footer p {
+			margin-bottom: 6px;
+		}
+
+		.app-footer p:last-child {
+			margin-bottom: 0;
+		}
+
+		/* 自定义滚动条 */
+		.content-area::-webkit-scrollbar {
+			width: 5px;
+		}
+
+		.content-area::-webkit-scrollbar-track {
+			background: #f1f1f1;
+			border-radius: 10px;
+		}
+
+		.content-area::-webkit-scrollbar-thumb {
+			background: #c1c1c1;
+			border-radius: 10px;
+		}
+
+		.content-area::-webkit-scrollbar-thumb:hover {
+			background: #a1a1a1;
+		}
+
+		/* 年龄导航 */
+		.age-navigation {
+			display: flex;
+			flex-wrap: wrap;
+			justify-content: center;
+			gap: 6px;
+			margin-bottom: 12px;
+		}
+
+		.age-nav-btn {
+			padding: 5px 10px;
+			background-color: white;
+			border: 1px solid #e0e0e0;
+			border-radius: 20px;
+			font-size: 0.75rem;
+			color: #555;
+			cursor: pointer;
+			transition: all 0.2s ease;
+		}
+
+		.age-nav-btn:hover,
+		.age-nav-btn:active {
+			background-color: #2575fc;
+			color: white;
+			border-color: #2575fc;
+		}
+
+		.age-nav-btn.active-age {
+			background-color: #2575fc;
+			color: white;
+			border-color: #2575fc;
+		}
+
+		/* Tab内容区域 */
+		.tab-content {
+			display: none;
+		}
+
+		.tab-content.active {
+			display: block;
+			animation: fadeIn 0.3s ease;
+		}
+
+		@keyframes fadeIn {
+			from { opacity: 0; }
+			to { opacity: 1; }
+		}
+
+		/* 特别小的屏幕调整 */
+		@media (max-width: 320px) {
+			.app-header h1 {
+				font-size: 1.2rem;
+			}
+
+			.gender-btn {
+				padding: 7px 12px;
+				font-size: 0.8rem;
+			}
+
+			.tab-btn {
+				padding: 12px 3px;
+				font-size: 0.8rem;
+			}
+
+			.tab-icon {
+				font-size: 1rem;
+			}
+
+			.data-table {
+				font-size: 0.8rem;
+			}
+
+			.data-table th,
+			.data-table td {
+				padding: 10px 3px;
+			}
+		}
+
+		/* 数据单元格紧凑样式 */
+		.compact-cell {
+			padding: 8px 2px !important;
+			font-size: 0.8rem;
+		}
+	</style>
+</head>
+<body>
+	<div class="app-container">
+		<!-- 顶部应用栏 -->
+
+		<header class="app-header">
+			<div class="header-content">
+				<h1>儿童生长发育标准对照表</h1>
+				<p>0-18岁身高、体重、视力标准参考</p>
+
+				<div class="gender-selector" id="gender-selector">
+					<button class="gender-btn active" id="male-btn">
+						<i class="fas fa-male"></i> 男孩
+					</button>
+					<button class="gender-btn" id="female-btn">
+						<i class="fas fa-female"></i> 女孩
+					</button>
+				</div>
+			</div>
+		</header>
+
+		<!-- 顶部Tab导航 -->
+		<nav class="tab-nav">
+			<button class="tab-btn active" data-tab="height">
+				<i class="fas fa-ruler-vertical tab-icon"></i>
+				<span>身高</span>
+			</button>
+			<button class="tab-btn" data-tab="weight">
+				<i class="fas fa-weight tab-icon"></i>
+				<span>体重</span>
+			</button>
+			<button class="tab-btn" data-tab="vision">
+				<i class="fas fa-eye tab-icon"></i>
+				<span>视力</span>
+			</button>
+		</nav>
+
+		<!-- 内容区域 -->
+		<main class="content-area" id="content-area">
+
+			<!-- 身高标准Tab内容 -->
+			<div class="tab-content active" id="height-tab">
+				<div class="search-box">
+					<input type="text" id="height-search" placeholder="搜索年龄 (如: 3岁、12月、出生)">
+					<i class="fas fa-search"></i>
+				</div>
+
+				<div class="age-navigation" id="height-age-nav">
+					<!-- 年龄导航按钮 -->
+				</div>
+
+				<div class="stats-bar">
+					<div class="stats-item">
+						<div>数据总数</div>
+						<div class="stats-value" id="height-total">41</div>
+					</div>
+					<div class="stats-item">
+						<div>当前性别</div>
+						<div class="stats-value" id="height-gender">男孩</div>
+					</div>
+					<div class="stats-item">
+						<div>匹配结果</div>
+						<div class="stats-value" id="height-matched">41</div>
+					</div>
+				</div>
+
+				<div class="info-card">
+					<h3><i class="fas fa-info-circle"></i> 身高标准说明</h3>
+					<p><strong>中位数</strong>：同龄儿童的平均身高。</p>
+					<p><strong>-1SD</strong>：低于平均身高1个标准差，属于正常范围偏低。</p>
+					<p><strong>-2SD</strong>：低于平均身高2个标准差，建议咨询医生。</p>
+				</div>
+
+				<div class="data-table-container">
+					<table class="data-table height-table" id="height-table">
+						<thead>
+							<tr>
+								<th>年龄</th>
+								<th>中位数</th>
+								<th>-1SD(偏矮)</th>
+								<th>-2SD(矮小)</th>
+							</tr>
+						</thead>
+						<tbody id="height-table-body">
+							<!-- 身高数据通过JS动态插入 -->
+						</tbody>
+					</table>
+				</div>
+			</div>
+
+			<!-- 体重标准Tab内容 -->
+			<div class="tab-content" id="weight-tab">
+				<div class="search-box">
+					<input type="text" id="weight-search" placeholder="搜索年龄 (如: 3岁、12月、出生)">
+					<i class="fas fa-search"></i>
+				</div>
+
+				<div class="age-navigation" id="weight-age-nav">
+					<!-- 年龄导航按钮 -->
+				</div>
+
+				<div class="stats-bar">
+					<div class="stats-item">
+						<div>数据总数</div>
+						<div class="stats-value" id="weight-total">41</div>
+					</div>
+					<div class="stats-item">
+						<div>当前性别</div>
+						<div class="stats-value" id="weight-gender">男孩</div>
+					</div>
+					<div class="stats-item">
+						<div>匹配结果</div>
+						<div class="stats-value" id="weight-matched">41</div>
+					</div>
+				</div>
+
+				<div class="info-card">
+					<h3><i class="fas fa-info-circle"></i> 体重标准说明</h3>
+					<p><strong>偏瘦</strong>：低于标准体重范围。</p>
+					<p><strong>标准</strong>：健康的体重范围。</p>
+					<p><strong>超重</strong>：超过标准体重范围。</p>
+					<p><strong>肥胖</strong>：明显超过标准体重范围。</p>
+				</div>
+
+				<div class="data-table-container">
+					<table class="data-table weight-table" id="weight-table">
+						<thead>
+							<tr>
+								<th>年龄</th>
+								<th>偏瘦</th>
+								<th>标准</th>
+								<th>超重</th>
+								<th>肥胖</th>
+							</tr>
+						</thead>
+						<tbody id="weight-table-body">
+							<!-- 体重数据通过JS动态插入 -->
+						</tbody>
+					</table>
+				</div>
+			</div>
+
+			<!-- 视力标准Tab内容 -->
+			<div class="tab-content" id="vision-tab">
+				<div class="search-box">
+					<input type="text" id="vision-search" placeholder="搜索年龄 (如: 3岁、6岁、12岁)">
+					<i class="fas fa-search"></i>
+				</div>
+
+				<div class="stats-bar">
+					<div class="stats-item">
+						<div>数据总数</div>
+						<div class="stats-value" id="vision-total">9</div>
+					</div>
+					<div class="stats-item">
+						<div>适用年龄</div>
+						<div class="stats-value">3-18岁</div>
+					</div>
+					<div class="stats-item">
+						<div>匹配结果</div>
+						<div class="stats-value" id="vision-matched">9</div>
+					</div>
+				</div>
+
+				<div class="info-card">
+					<h3><i class="fas fa-info-circle"></i> 视力标准说明</h3>
+					<p><strong>视力</strong>：标准对数视力表检查结果。</p>
+					<p><strong>远视储备</strong>：正常远视度数范围(DS)。</p>
+					<p><strong>散光</strong>：正常散光度数范围(DC)。</p>
+				</div>
+
+				<div class="data-table-container">
+					<table class="data-table vision-table" id="vision-table">
+						<thead>
+							<tr>
+								<th>年龄</th>
+								<th>视力</th>
+								<th>远视储备</th>
+								<th>散光</th>
+								<th>眼轴长度</th>
+							</tr>
+						</thead>
+						<tbody id="vision-table-body">
+							<!-- 视力数据通过JS动态插入 -->
+						</tbody>
+					</table>
+				</div>
+			</div>
+		</main>
+
+		<!-- 底部信息 -->
+		<footer class="app-footer">
+			<p>数据来源：国家卫生健康委员会</p>
+			<p>本表格仅供参考，具体情况请咨询专业医生</p>
+		</footer>
+	</div>
+
+	<script>
+        // 身高数据（来自原图片）
+		const heightData = {
+			male: [
+				{age: "出生", mean: 50.4, sd1: 48.6, sd2: 46.9},
+				{age: "2月", mean: 58.7, sd1: 56.5, sd2: 54.3},
+				{age: "4月", mean: 64.6, sd1: 62.3, sd2: 60.1},
+				{age: "6月", mean: 68.4, sd1: 66.0, sd2: 63.7},
+				{age: "9月", mean: 72.6, sd1: 70.1, sd2: 67.6},
+				{age: "12月", mean: 76.5, sd1: 73.8, sd2: 71.2},
+				{age: "15月", mean: 79.8, sd1: 76.9, sd2: 74.0},
+				{age: "18月", mean: 82.7, sd1: 79.6, sd2: 76.6},
+				{age: "21月", mean: 85.6, sd1: 82.3, sd2: 79.1},
+				{age: "2岁", mean: 88.5, sd1: 85.1, sd2: 81.6},
+				{age: "2.5岁", mean: 93.3, sd1: 89.6, sd2: 85.9},
+				{age: "3岁", mean: 96.8, sd1: 93.0, sd2: 89.3},
+				{age: "3.5岁", mean: 100.6, sd1: 96.7, sd2: 93.0},
+				{age: "4岁", mean: 104.1, sd1: 100.2, sd2: 96.3},
+				{age: "4.5岁", mean: 107.7, sd1: 103.6, sd2: 99.5},
+				{age: "5岁", mean: 111.3, sd1: 107.0, sd2: 102.8},
+				{age: "5.5岁", mean: 114.7, sd1: 110.2, sd2: 105.9},
+				{age: "6岁", mean: 117.7, sd1: 113.1, sd2: 108.6},
+				{age: "6.5岁", mean: 120.7, sd1: 115.8, sd2: 111.1},
+				{age: "7岁", mean: 124.0, sd1: 119.0, sd2: 114.0},
+				{age: "7.5岁", mean: 127.1, sd1: 121.9, sd2: 116.8},
+				{age: "8岁", mean: 130.0, sd1: 124.6, sd2: 119.3},
+				{age: "8.5岁", mean: 132.7, sd1: 127.1, sd2: 121.6},
+				{age: "9岁", mean: 135.4, sd1: 129.6, sd2: 123.9},
+				{age: "9.5岁", mean: 137.9, sd1: 131.9, sd2: 126.0},
+				{age: "10岁", mean: 140.2, sd1: 134.0, sd2: 127.9},
+				{age: "10.5岁", mean: 142.6, sd1: 136.3, sd2: 130.0},
+				{age: "11岁", mean: 145.3, sd1: 138.7, sd2: 132.1},
+				{age: "11.5岁", mean: 148.4, sd1: 141.4, sd2: 134.5},
+				{age: "12岁", mean: 151.9, sd1: 144.6, sd2: 137.2},
+				{age: "12.5岁", mean: 155.6, sd1: 147.9, sd2: 140.2},
+				{age: "13岁", mean: 159.5, sd1: 151.8, sd2: 144.0},
+				{age: "13.5岁", mean: 163.0, sd1: 155.4, sd2: 147.9},
+				{age: "14岁", mean: 165.9, sd1: 158.7, sd2: 151.5},
+				{age: "14.5岁", mean: 168.2, sd1: 161.3, sd2: 154.5},
+				{age: "15岁", mean: 169.8, sd1: 163.3, sd2: 156.7},
+				{age: "15.5岁", mean: 171.0, sd1: 164.7, sd2: 158.3},
+				{age: "16岁", mean: 171.6, sd1: 165.4, sd2: 159.1},
+				{age: "16.5岁", mean: 172.1, sd1: 165.9, sd2: 159.7},
+				{age: "17岁", mean: 172.3, sd1: 166.3, sd2: 160.1},
+				{age: "18岁", mean: 172.7, sd1: 166.6, sd2: 160.5}
+			],
+			female: [
+				{age: "出生", mean: 49.7, sd1: 48.0, sd2: 46.4},
+				{age: "2月", mean: 57.4, sd1: 55.3, sd2: 53.2},
+				{age: "4月", mean: 63.1, sd1: 61.0, sd2: 58.8},
+				{age: "6月", mean: 66.8, sd1: 64.5, sd2: 62.3},
+				{age: "9月", mean: 71.0, sd1: 68.5, sd2: 66.1},
+				{age: "12月", mean: 75.0, sd1: 72.3, sd2: 69.7},
+				{age: "15月", mean: 78.5, sd1: 75.6, sd2: 72.9},
+				{age: "18月", mean: 81.5, sd1: 78.5, sd2: 75.6},
+				{age: "21月", mean: 84.4, sd1: 81.2, sd2: 78.1},
+				{age: "2岁", mean: 87.2, sd1: 83.8, sd2: 80.5},
+				{age: "2.5岁", mean: 92.1, sd1: 88.4, sd2: 84.8},
+				{age: "3岁", mean: 95.6, sd1: 91.8, sd2: 88.2},
+				{age: "3.5岁", mean: 99.4, sd1: 95.6, sd2: 91.9},
+				{age: "4岁", mean: 103.1, sd1: 99.2, sd2: 95.4},
+				{age: "4.5岁", mean: 106.7, sd1: 102.7, sd2: 98.7},
+				{age: "5岁", mean: 110.2, sd1: 106.0, sd2: 101.8},
+				{age: "5.5岁", mean: 113.5, sd1: 109.2, sd2: 104.9},
+				{age: "6岁", mean: 116.6, sd1: 112.0, sd2: 107.6},
+				{age: "6.5岁", mean: 119.4, sd1: 114.7, sd2: 110.1},
+				{age: "7岁", mean: 122.5, sd1: 117.6, sd2: 112.7},
+				{age: "7.5岁", mean: 125.6, sd1: 120.4, sd2: 115.4},
+				{age: "8岁", mean: 128.5, sd1: 123.1, sd2: 117.9},
+				{age: "8.5岁", mean: 131.3, sd1: 125.8, sd2: 120.3},
+				{age: "9岁", mean: 134.1, sd1: 128.3, sd2: 122.6},
+				{age: "9.5岁", mean: 137.0, sd1: 131.0, sd2: 125.0},
+				{age: "10岁", mean: 140.1, sd1: 133.8, sd2: 127.6},
+				{age: "10.5岁", mean: 143.3, sd1: 136.8, sd2: 130.3},
+				{age: "11岁", mean: 146.6, sd1: 140.0, sd2: 133.4},
+				{age: "11.5岁", mean: 149.7, sd1: 143.1, sd2: 136.5},
+				{age: "12岁", mean: 152.4, sd1: 145.9, sd2: 139.5},
+				{age: "12.5岁", mean: 154.6, sd1: 148.4, sd2: 142.1},
+				{age: "13岁", mean: 156.3, sd1: 150.3, sd2: 144.2},
+				{age: "13.5岁", mean: 157.6, sd1: 151.8, sd2: 146.0},
+				{age: "14岁", mean: 158.6, sd1: 152.9, sd2: 147.2},
+				{age: "14.5岁", mean: 159.4, sd1: 153.8, sd2: 148.2},
+				{age: "15岁", mean: 159.8, sd1: 154.3, sd2: 148.8},
+				{age: "15.5岁", mean: 160.1, sd1: 154.7, sd2: 149.2},
+				{age: "16岁", mean: 160.1, sd1: 154.7, sd2: 149.2},
+				{age: "16.5岁", mean: 160.20, sd1: 154.70, sd2: 149.30},
+				{age: "17岁", mean: 160.30, sd1: 154.90, sd2: 149.50},
+				{age: "18岁", mean: 160.60, sd1: 155.20, sd2: 149.80}
+			]
+		};
+
+        // 体重数据（简化版：偏瘦、标准、超重、肥胖）
+		const weightData = {
+			male: [
+				{"age": "1岁", "underweight": "9.0", "normal": "10.05", "overweight": "11.23", "obese": "12.54"},
+				{"age": "2岁", "underweight": "11.24", "normal": "12.54", "overweight": "14.01", "obese": "15.37"},
+				{"age": "3岁", "underweight": "13.13", "normal": "14.65", "overweight": "16.39", "obese": "18.37"},
+				{"age": "4岁", "underweight": "14.88", "normal": "16.64", "overweight": "18.67", "obese": "21.01"},
+				{"age": "5岁", "underweight": "16.87", "normal": "18.98", "overweight": "21.46", "obese": "24.38"},
+				{"age": "6岁", "underweight": "18.71", "normal": "21.26", "overweight": "24.32", "obese": "28.03"},
+				{"age": "7岁", "underweight": "20.83", "normal": "24.06", "overweight": "28.05", "obese": "33.08"},
+				{"age": "8岁", "underweight": "23.23", "normal": "27.33", "overweight": "32.57", "obese": "39.41"},
+				{"age": "9岁", "underweight": "25.50", "normal": "30.46", "overweight": "36.92", "obese": "45.52"},
+				{"age": "10岁", "underweight": "27.93", "normal": "33.74", "overweight": "41.31", "obese": "51.38"},
+				{"age": "11岁", "underweight": "30.95", "normal": "37.69", "overweight": "46.33", "obese": "57.58"},
+				{"age": "12岁", "underweight": "34.67", "normal": "42.49", "overweight": "52.31", "obese": "64.68"},
+				{"age": "13岁", "underweight": "39.22", "normal": "48.08", "overweight": "59.04", "obese": "72.60"},
+				{"age": "14岁", "underweight": "44.08", "normal": "53.37", "overweight": "64.84", "obese": "79.07"},
+				{"age": "15岁", "underweight": "48.0", "normal": "57.08", "overweight": "68.35", "obese": "82.45"},
+				{"age": "16岁", "underweight": "50.62", "normal": "59.35", "overweight": "70.20", "obese": "83.85"},
+				{"age": "17岁", "underweight": "52.20", "normal": "60.68", "overweight": "71.20", "obese": "84.45"},
+				{"age": "18岁", "underweight": "53.08", "normal": "61.40", "overweight": "71.73", "obese": "84.73"}
+			],
+			female: [
+				{"age": "1岁", "underweight": "8.45", "normal": "9.4", "overweight": "10.48", "obese": "11.73"},
+				{"age": "2岁", "underweight": "10.7", "normal": "11.92", "overweight": "13.31", "obese": "14.92"},
+				{"age": "3岁", "underweight": "12.65", "normal": "14.13", "overweight": "15.83", "obese": "17.81"},
+				{"age": "4岁", "underweight": "14.44", "normal": "16.17", "overweight": "18.19", "obese": "20.54"},
+				{"age": "5岁", "underweight": "16.2", "normal": "18.26", "overweight": "20.66", "obese": "23.50"},
+				{"age": "6岁", "underweight": "17.94", "normal": "20.37", "overweight": "23.27", "obese": "26.74"},
+				{"age": "7岁", "underweight": "19.74", "normal": "22.64", "overweight": "26.16", "obese": "30.45"},
+				{"age": "8岁", "underweight": "21.75", "normal": "25.25", "overweight": "29.56", "obese": "34.94"},
+				{"age": "9岁", "underweight": "23.96", "normal": "28.19", "overweight": "33.51", "obese": "40.32"},
+				{"age": "10岁", "underweight": "26.60", "normal": "31.76", "overweight": "38.41", "obese": "47.15"},
+				{"age": "11岁", "underweight": "29.99", "normal": "36.10", "overweight": "44.09", "obese": "54.78"},
+				{"age": "12岁", "underweight": "31.48", "normal": "38.6", "overweight": "46.7", "obese": "58.59"},
+				{"age": "13岁", "underweight": "34.04", "normal": "40.77", "overweight": "49.54", "obese": "61.22"},
+				{"age": "14岁", "underweight": "41.18", "normal": "47.83", "overweight": "56.61", "obese": "66.77"},
+				{"age": "15岁", "underweight": "43.42", "normal": "49.82", "overweight": "57.72", "obese": "67.61"},
+				{"age": "16岁", "underweight": "44.56", "normal": "50.81", "overweight": "58.45", "obese": "67.93"},
+				{"age": "17岁", "underweight": "45.01", "normal": "51.20", "overweight": "58.73", "obese": "68.04"},
+				{"age": "18岁", "underweight": "45.26", "normal": "51.41", "overweight": "58.88", "obese": "68.10"}
+			]
+		};
+
+        // 视力数据（通用数据，不分性别）
+		const visionData = [
+			{"age": "3岁", "vision": "4.7(0.5)", "hyperopia": "2.5", "astigmatism": "≤0.50D", "axial_length": "20.0~20.8"},
+			{"age": "4岁", "vision": "4.8(0.6)", "hyperopia": "2", "astigmatism": "≤0.75D", "axial_length": "20.8~21.5"},
+			{"age": "5岁", "vision": "4.8+", "hyperopia": "1.75", "astigmatism": "≤0.75D", "axial_length": "21.5~22.0"},
+			{"age": "6岁", "vision": "4.9(0.8)", "hyperopia": "1.5", "astigmatism": "≤0.75D", "axial_length": "22.0~22.5"},
+			{"age": "7~8岁", "vision": "5(1.0)", "hyperopia": "1.25", "astigmatism": "≤0.75D", "axial_length": "22.5~23.0"},
+			{"age": "9~10岁", "vision": "5(1.0)", "hyperopia": "1", "astigmatism": "≤1.00D", "axial_length": "23.0~23.5"},
+			{"age": "11~12岁", "vision": "5.1(1.2)", "hyperopia": "0.5", "astigmatism": "≤1.00D", "axial_length": "23.5~24.0"},
+			{"age": "13~15岁", "vision": "5.1(1.2)", "hyperopia": "0", "astigmatism": "≤1.25D", "axial_length": "24.0~24.3"},
+			{"age": "16~18岁", "vision": "5.1(1.2)", "hyperopia": "0", "astigmatism": "≤1.25D", "axial_length": "24.3~24.5"}
+		];
+
+        // DOM元素
+		const maleBtn = document.getElementById('male-btn');
+		const femaleBtn = document.getElementById('female-btn');
+		const tabBtns = document.querySelectorAll('.tab-btn');
+		const tabContents = document.querySelectorAll('.tab-content');
+		const genderSelector = document.getElementById('gender-selector');
+
+        // 搜索框和统计元素
+		const heightSearch = document.getElementById('height-search');
+		const weightSearch = document.getElementById('weight-search');
+		const visionSearch = document.getElementById('vision-search');
+
+        // 当前状态
+		let currentGender = 'male';
+		let currentTab = 'height';
+
+        // 初始化页面
+		initPage();
+
+        // 初始化页面
+		function initPage() {
+            // 设置默认性别和Tab
+			currentGender = 'male';
+			currentTab = 'height';
+
+            // 更新所有数据
+			updateHeightData();
+			updateWeightData();
+			updateVisionData();
+
+            // 设置事件监听器
+			setupEventListeners();
+		}
+
+        // 设置事件监听器
+		function setupEventListeners() {
+            // 性别切换
+			maleBtn.addEventListener('click', function() {
+				currentGender = 'male';
+				maleBtn.classList.add('active');
+				femaleBtn.classList.remove('active');
+				updateCurrentTabData();
+			});
+
+			femaleBtn.addEventListener('click', function() {
+				currentGender = 'female';
+				femaleBtn.classList.add('active');
+				maleBtn.classList.remove('active');
+				updateCurrentTabData();
+			});
+
+            // Tab切换
+			tabBtns.forEach(btn => {
+				btn.addEventListener('click', function() {
+					const tabId = this.getAttribute('data-tab');
+
+                    // 更新Tab按钮状态
+					tabBtns.forEach(b => b.classList.remove('active'));
+					this.classList.add('active');
+
+                    // 更新Tab内容
+					tabContents.forEach(content => content.classList.remove('active'));
+					document.getElementById(`${tabId}-tab`).classList.add('active');
+
+                    // 更新当前Tab
+					currentTab = tabId;
+
+                    // 根据当前Tab显示/隐藏性别选择器
+					updateGenderSelectorVisibility(tabId);
+
+                    // 更新统计数据
+					updateStatsForTab(tabId);
+				});
+			});
+
+            // 搜索功能
+			heightSearch.addEventListener('input', function() {
+				filterTableData('height', this.value);
+			});
+
+			weightSearch.addEventListener('input', function() {
+				filterTableData('weight', this.value);
+			});
+
+			visionSearch.addEventListener('input', function() {
+				filterTableData('vision', this.value);
+			});
+		}
+
+        // 更新性别选择器可见性
+		function updateGenderSelectorVisibility(tabId) {
+			if (tabId === 'vision') {
+                // 视力标准不需要区分性别，隐藏性别选择器
+				genderSelector.style.opacity = '0.5';
+				genderSelector.style.pointerEvents = 'none';
+			} else {
+                // 身高和体重需要区分性别，显示性别选择器
+				genderSelector.style.opacity = '1';
+				genderSelector.style.pointerEvents = 'auto';
+			}
+		}
+
+        // 更新当前Tab数据
+		function updateCurrentTabData() {
+			if (currentTab === 'height') {
+				updateHeightData();
+			} else if (currentTab === 'weight') {
+				updateWeightData();
+			} else if (currentTab === 'vision') {
+				updateVisionData();
+			}
+		}
+
+        // 更新身高数据
+		function updateHeightData() {
+			const data = heightData[currentGender];
+			const tableBody = document.getElementById('height-table-body');
+			const genderText = currentGender === 'male' ? '男孩' : '女孩';
+
+			document.getElementById('height-gender').textContent = genderText;
+			document.getElementById('height-total').textContent = data.length;
+			document.getElementById('height-matched').textContent = data.length;
+
+			renderHeightTable(data, tableBody);
+			createAgeNavigation('height', data);
+		}
+
+        // 更新体重数据
+		function updateWeightData() {
+			const data = weightData[currentGender];
+			const tableBody = document.getElementById('weight-table-body');
+			const genderText = currentGender === 'male' ? '男孩' : '女孩';
+
+			document.getElementById('weight-gender').textContent = genderText;
+			document.getElementById('weight-total').textContent = data.length;
+			document.getElementById('weight-matched').textContent = data.length;
+
+			renderWeightTable(data, tableBody);
+			createAgeNavigation('weight', data);
+		}
+
+        // 更新视力数据
+		function updateVisionData() {
+			const data = visionData;
+			const tableBody = document.getElementById('vision-table-body');
+
+			document.getElementById('vision-total').textContent = data.length;
+			document.getElementById('vision-matched').textContent = data.length;
+
+			renderVisionTable(data, tableBody);
+		}
+
+        // 渲染身高表格
+		function renderHeightTable(data, tableBody) {
+			tableBody.innerHTML = '';
+
+			data.forEach(item => {
+				const row = document.createElement('tr');
+				row.innerHTML = `
+                    <td class="age-cell compact-cell">${item.age}</td>
+                    <td class="compact-cell">${item.mean}</td>
+                    <td class="compact-cell">${item.sd1}</td>
+                    <td class="compact-cell">${item.sd2}</td>
+				`;
+				tableBody.appendChild(row);
+			});
+		}
+
+        // 渲染体重表格
+		function renderWeightTable(data, tableBody) {
+			tableBody.innerHTML = '';
+
+			data.forEach(item => {
+				const row = document.createElement('tr');
+				row.innerHTML = `
+                    <td class="age-cell compact-cell">${item.age}</td>
+                    <td class="underweight-cell compact-cell">${item.underweight}</td>
+                    <td class="normal-cell compact-cell">${item.normal}</td>
+                    <td class="overweight-cell compact-cell">${item.overweight}</td>
+                    <td class="obese-cell compact-cell">${item.obese}</td>
+				`;
+				tableBody.appendChild(row);
+			});
+		}
+
+        // 渲染视力表格
+		function renderVisionTable(data, tableBody) {
+			tableBody.innerHTML = '';
+
+			data.forEach(item => {
+				const row = document.createElement('tr');
+				row.innerHTML = `
+                    <td class="age-cell compact-cell">${item.age}</td>
+                    <td class="compact-cell">${item.vision}</td>
+                    <td class="compact-cell">${item.hyperopia}</td>
+                    <td class="compact-cell">${item.astigmatism}</td>
+                    <td class="compact-cell">${item.axial_length}</td>
+				`;
+				tableBody.appendChild(row);
+			});
+		}
+
+        // 创建年龄导航
+		function createAgeNavigation(type, data) {
+			const container = document.getElementById(`${type}-age-nav`);
+			if (!container) return;
+
+			container.innerHTML = '';
+
+            // 选择关键年龄段
+			const keyAges = type === 'vision' 
+			? ['3岁', '5岁', '8岁', '12岁', '18岁']
+			: ['6月', '1岁', '3岁', '5岁', '8岁', '12岁', '15岁'];
+
+			keyAges.forEach(age => {
+				const hasAge = data.some(item => item.age.includes(age));
+				if (!hasAge) return;
+
+				const btn = document.createElement('button');
+				btn.className = 'age-nav-btn';
+				btn.textContent = age;
+
+				btn.addEventListener('click', function() {
+                    // 搜索这个年龄
+					const searchInput = document.getElementById(`${type}-search`);
+					if (searchInput) {
+						searchInput.value = age;
+						searchInput.dispatchEvent(new Event('input'));
+					}
+
+                    // 高亮当前按钮
+					container.querySelectorAll('.age-nav-btn').forEach(b => b.classList.remove('active-age'));
+					this.classList.add('active-age');
+				});
+
+				container.appendChild(btn);
+			});
+		}
+
+        // 过滤表格数据
+		function filterTableData(type, searchTerm) {
+			const searchLower = searchTerm.toLowerCase().trim();
+			let data = [];
+			let tableBody = null;
+			let matchedCountElement = null;
+
+			if (type === 'height') {
+				data = heightData[currentGender];
+				tableBody = document.getElementById('height-table-body');
+				matchedCountElement = document.getElementById('height-matched');
+			} else if (type === 'weight') {
+				data = weightData[currentGender];
+				tableBody = document.getElementById('weight-table-body');
+				matchedCountElement = document.getElementById('weight-matched');
+			} else if (type === 'vision') {
+				data = visionData;
+				tableBody = document.getElementById('vision-table-body');
+				matchedCountElement = document.getElementById('vision-matched');
+			}
+
+			if (!tableBody || !data) return;
+
+			let filteredData = data;
+
+			if (searchLower) {
+				filteredData = data.filter(item => 
+					item.age.toLowerCase().includes(searchLower)
+					);
+			}
+
+            // 更新匹配结果计数
+			if (matchedCountElement) {
+				matchedCountElement.textContent = filteredData.length;
+			}
+
+            // 重新渲染表格
+			if (type === 'height') {
+				renderHeightTable(filteredData, tableBody);
+			} else if (type === 'weight') {
+				renderWeightTable(filteredData, tableBody);
+			} else if (type === 'vision') {
+				renderVisionTable(filteredData, tableBody);
+			}
+		}
+
+        // 更新当前Tab的统计数据
+		function updateStatsForTab(tabId) {
+			if (tabId === 'height') {
+				updateHeightData();
+			} else if (tabId === 'weight') {
+				updateWeightData();
+			} else if (tabId === 'vision') {
+				updateVisionData();
+			}
+		}
+	</script>
+</body>
+</html>
